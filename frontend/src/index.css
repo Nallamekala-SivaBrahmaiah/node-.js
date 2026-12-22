@@ -5,23 +5,25 @@
 }
 
 :root {
-  color-scheme: dark;
-  --bg: #0f172a;
-  --surface: #1e293b;
-  --surface-hover: #273549;
-  --border: #334155;
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --accent: #38bdf8;
-  --accent-hover: #0ea5e9;
-  --ok: #22c55e;
-  --warn: #f59e0b;
-  --err: #ef4444;
+  color-scheme: light;
+  --saffron: #ff9933;
+  --white: #ffffff;
+  --india-green: #138808;
+  --navy: #000080;
+  --surface: rgba(255, 255, 255, 0.92);
+  --surface-hover: #ffffff;
+  --border: rgba(0, 0, 128, 0.16);
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #000080;
+  --accent-hover: #1e3a8a;
+  --ok: #138808;
+  --err: #dc2626;
 }
 
 body {
   font-family: Inter, system-ui, -apple-system, sans-serif;
-  background: var(--bg);
+  background: linear-gradient(180deg, #ff9933 0%, #ffffff 50%, #138808 100%) fixed;
   color: var(--text);
   min-height: 100vh;
 }
@@ -42,13 +44,15 @@ header {
 }
 
 h1 {
-  font-size: 1.65rem;
-  font-weight: 700;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--navy);
 }
 
 .subtitle {
-  color: var(--muted);
-  font-size: 0.9rem;
+  color: #1e293b;
+  font-size: 0.92rem;
+  font-weight: 500;
   margin-top: 0.25rem;
 }
 
@@ -62,6 +66,8 @@ h1 {
   font-weight: 600;
   border: 1px solid var(--border);
   background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .dot {
@@ -80,6 +86,7 @@ h1 {
   border-radius: 12px;
   padding: 1.25rem;
   margin-bottom: 1.5rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
 .form-grid {
@@ -91,8 +98,8 @@ input,
 textarea,
 select {
   width: 100%;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
   border-radius: 8px;
   color: var(--text);
   padding: 0.65rem 0.85rem;
@@ -104,7 +111,7 @@ input:focus,
 textarea:focus,
 select:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--navy);
 }
 
 .form-row {
@@ -115,7 +122,7 @@ select:focus {
 
 .btn {
   background: var(--accent);
-  color: #0b1120;
+  color: #ffffff;
   border: none;
   border-radius: 8px;
   padding: 0.65rem 1.25rem;
@@ -128,22 +135,22 @@ select:focus {
 .btn:hover { background: var(--accent-hover); }
 
 .btn-ghost {
-  background: transparent;
+  background: #ffffff;
   color: var(--err);
-  border: 1px solid var(--border);
+  border: 1px solid #fecaca;
   padding: 0.4rem 0.75rem;
   font-size: 0.8rem;
 }
 
 .btn-ghost:hover {
-  background: rgba(239, 68, 68, 0.12);
+  background: rgba(220, 38, 38, 0.08);
   border-color: var(--err);
 }
 
 .error-banner {
-  background: rgba(239, 68, 68, 0.12);
+  background: #fef2f2;
   border: 1px solid var(--err);
-  color: #fca5a5;
+  color: #991b1b;
   padding: 0.75rem 1rem;
   border-radius: 8px;
   margin-bottom: 1rem;
@@ -164,6 +171,7 @@ select:focus {
   justify-content: space-between;
   align-items: flex-start;
   gap: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
 .task-item:hover { background: var(--surface-hover); }
@@ -172,6 +180,7 @@ select:focus {
   font-weight: 600;
   font-size: 1rem;
   margin-bottom: 0.25rem;
+  color: var(--navy);
 }
 
 .task-desc {
@@ -194,7 +203,8 @@ select:focus {
 
 .empty {
   text-align: center;
-  color: var(--muted);
+  color: #1e293b;
+  background: var(--surface);
   padding: 2.5rem 1rem;
   border: 1px dashed var(--border);
   border-radius: 12px;
