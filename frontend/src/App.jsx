@@ -92,7 +92,7 @@ export default function App() {
       <header>
         <div>
           <h1>GISFY Task Platform</h1>
-          <p className="subtitle">React + Node.js API + PostgreSQL</p>
+          <p className="subtitle">React + Node.js API + PostgreSQL · Auto-Deployed via GitHub Actions</p>
         </div>
         <span className={`badge ${isHealthy ? 'ok' : 'err'}`}>
           <span className="dot" />
