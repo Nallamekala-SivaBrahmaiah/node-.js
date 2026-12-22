@@ -1,0 +1,88 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  AWS_REGION: ap-south-1
+  EKS_CLUSTER_NAME: siva-cluster9381370
+  K8S_NAMESPACE: gisfy-app
+
+jobs:
+  build-and-push:
+    name: Build & Push Docker Images
+    runs-on: ubuntu-latest
+    outputs:
+      ecr_registry: ${{ steps.login-ecr.outputs.registry }}
+      image_tag: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push backend image
+        run: |
+          REG=${{ steps.login-ecr.outputs.registry }}
+          TAG=${{ github.sha }}
+          docker build -t $REG/gisfy-backend:$TAG -t $REG/gisfy-backend:latest ./backend
+          docker push $REG/gisfy-backend:$TAG
+          docker push $REG/gisfy-backend:latest
+
+      - name: Build and push frontend image
+        run: |
+          REG=${{ steps.login-ecr.outputs.registry }}
+          TAG=${{ github.sha }}
+          docker build -t $REG/gisfy-frontend:$TAG -t $REG/gisfy-frontend:latest ./frontend
+          docker push $REG/gisfy-frontend:$TAG
+          docker push $REG/gisfy-frontend:latest
+
+  deploy-k8s:
+    name: Deploy to Kubernetes (Rolling Update)
+    needs: [build-and-push]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Update kubeconfig
+        run: aws eks update-kubeconfig --region ${{ env.AWS_REGION }} --name ${{ env.EKS_CLUSTER_NAME }}
+
+      - name: Apply manifests & roll out new image tag
+        env:
+          ECR_REGISTRY: ${{ needs.build-and-push.outputs.ecr_registry }}
+          IMAGE_TAG: ${{ needs.build-and-push.outputs.image_tag }}
+        run: |
+          kubectl apply -f k8s/namespace.yaml
+          kubectl apply -f k8s/postgres-secret.yaml
+          kubectl apply -f k8s/postgres-pvc.yaml
+          kubectl apply -f k8s/postgres.yaml
+          envsubst < k8s/backend.yaml | kubectl apply -f -
+          envsubst < k8s/frontend.yaml | kubectl apply -f -
+          kubectl apply -f k8s/ingress.yaml
+
+          kubectl set image deployment/backend backend=$ECR_REGISTRY/gisfy-backend:$IMAGE_TAG -n ${{ env.K8S_NAMESPACE }}
+          kubectl set image deployment/frontend frontend=$ECR_REGISTRY/gisfy-frontend:$IMAGE_TAG -n ${{ env.K8S_NAMESPACE }}
+
+      - name: Verify rolling update & health checks
+        run: |
+          kubectl rollout status deployment/postgres -n ${{ env.K8S_NAMESPACE }} --timeout=180s
+          kubectl rollout status deployment/backend -n ${{ env.K8S_NAMESPACE }} --timeout=180s
+          kubectl rollout status deployment/frontend -n ${{ env.K8S_NAMESPACE }} --timeout=180s
+          kubectl get pods,svc,pvc,ingress -n ${{ env.K8S_NAMESPACE }}

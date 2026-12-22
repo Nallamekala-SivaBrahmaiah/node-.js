@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+*.pem
+*.ppk
+*.tfstate*
+.DS_Store
