@@ -8,7 +8,7 @@ on:
 env:
   AWS_REGION: ap-south-1
   EKS_CLUSTER_NAME: siva-cluster9381370
-  K8S_NAMESPACE: gisfy-app
+  K8S_NAMESPACE: default
 
 jobs:
   build-and-push:
@@ -69,7 +69,6 @@ jobs:
           ECR_REGISTRY: ${{ needs.build-and-push.outputs.ecr_registry }}
           IMAGE_TAG: ${{ needs.build-and-push.outputs.image_tag }}
         run: |
-          kubectl apply -f k8s/namespace.yaml
           kubectl apply -f k8s/postgres-secret.yaml
           kubectl apply -f k8s/postgres-pvc.yaml
           kubectl apply -f k8s/postgres.yaml
