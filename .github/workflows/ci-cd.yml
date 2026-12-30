@@ -7,7 +7,7 @@ on:
 
 env:
   AWS_REGION: ap-south-1
-  EKS_CLUSTER_NAME: siva-cluster9381370
+  EKS_CLUSTER_NAME: gisfy-eks-cluster
   K8S_NAMESPACE: default
 
 jobs:
