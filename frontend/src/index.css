@@ -23,7 +23,7 @@
 
 body {
   font-family: Inter, system-ui, -apple-system, sans-serif;
-  background: #f1f5f9;
+  background: linear-gradient(180deg, #ff9933 0%, #ffffff 50%, #138808 100%) fixed;
   color: var(--text);
   min-height: 100vh;
 }
